@@ -16,18 +16,25 @@
       overflow: hidden;
     }
     .card {
-      background: #fffafc;
+      background: #fffdfd;
       border-radius: 20px;
-      box-shadow: 0 0 25px rgba(255,0,0,0.3);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
       width: 90%;
       max-width: 500px;
       padding: 30px;
       text-align: center;
       position: relative;
     }
+    .flip {
+      animation: flipIn 1s ease;
+    }
+    @keyframes flipIn {
+      from { transform: rotateY(90deg); opacity: 0; }
+      to { transform: rotateY(0deg); opacity: 1; }
+    }
     h1, h2, p {
-      color: #d6336c;
-      text-shadow: 1px 1px 3px pink;
+      color: #b22222;
+      text-shadow: 1px 1px 3px #ffb6c1;
     }
     button {
       margin: 10px;
@@ -49,11 +56,19 @@
       margin-top: 20px;
       min-height: 40px;
     }
-    #popup {
+    .loveBox {
+      background: #ffe6f0;
+      border-radius: 15px;
+      padding: 15px;
+      margin: 10px auto;
+      font-size: 1.4em;
+      color: #d6336c;
+      box-shadow: 0 4px 10px rgba(255,0,0,0.2);
+    }
+    #letterStep, #letterInputStep {
       display: none;
     }
     #letter {
-      display: none;
       margin-top: 20px;
       font-size: 1.2em;
       color: black;
@@ -64,29 +79,15 @@
       background: #ffe6e6;
       font-family: 'Courier New', cursive;
     }
-    .petal {
-      position: fixed;
-      top: -50px;
-      width: 20px;
-      height: 20px;
-      background: pink;
-      border-radius: 50%;
-      animation: fall 5s linear forwards;
-      opacity: 0.8;
-    }
-    @keyframes fall {
-      0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(100vh) rotate(360deg); }
-    }
     audio { display: none; }
   </style>
 </head>
 <body>
-  <div class="card" id="mainCard">
+  <div class="card flip" id="mainCard">
     <!-- Step 1 -->
     <div id="step1">
-      <h1>Hey! I want to ask you something</h1>
-      <h2>Can I?</h2>
+      <h1>Hey, my love 💕</h1>
+      <h2>I want to ask you something... Can I?</h2>
       <button id="yesBtn">Yes</button>
       <button id="noBtn">No</button>
     </div>
@@ -112,16 +113,29 @@
       <button class="optionBtn">D. All of the above 💖</button>
     </div>
 
-    <!-- Popup Surprise -->
-    <div id="popup">
-      <h2>This is for you 💐</h2>
-      <p>I Love You ❤️</p>
-      <p>Urdu: میں تم سے محبت کرتا ہوں</p>
-      <p>Bengali: আমি তোমাকে ভালোবাসি</p>
-      <p>Hindi: मैं तुमसे प्यार करता हूँ</p>
-      <p>Spanish: Te amo</p>
+    <!-- Final Surprise -->
+    <div id="popup" style="display:none;">
+      <h2>Vani, this is for you 💐</h2>
+      <div class="loveBox">English: I Love You ❤️</div>
+      <div class="loveBox">Urdu: میں تم سے محبت کرتا ہوں</div>
+      <div class="loveBox">Bengali: আমি তোমাকে ভালোবাসি</div>
+      <div class="loveBox">Hindi: मैं तुमसे प्यार करता हूँ</div>
+      <div class="loveBox">Spanish: Te amo</div>
       <button id="letterBtn">A Letter For You</button>
-      <div id="letter">[Write your personal letter here 💌]</div>
+    </div>
+
+    <!-- Letter Input Step -->
+    <div id="letterInputStep">
+      <h2>Say "I love you" to open the letter 💌</h2>
+      <input type="text" id="loveInput" placeholder="Type here...">
+      <button id="submitLove">Submit</button>
+      <p id="responseMsg"></p>
+    </div>
+
+    <!-- Letter Step -->
+    <div id="letterStep">
+      <h2>My Special Letter 💌</h2>
+      <div id="letter">Dear Vani</div>
     </div>
   </div>
 
@@ -140,18 +154,22 @@
     const typingDiv = document.getElementById('typing');
     const popup = document.getElementById('popup');
     const letterBtn = document.getElementById('letterBtn');
-    const letter = document.getElementById('letter');
+    const letterInputStep = document.getElementById('letterInputStep');
+    const letterStep = document.getElementById('letterStep');
+    const mainCard = document.getElementById('mainCard');
+    const loveInput = document.getElementById('loveInput');
+    const submitLove = document.getElementById('submitLove');
+    const responseMsg = document.getElementById('responseMsg');
 
-    // Rose petal rain function
-    function petalRain() {
-      for (let i = 0; i < 15; i++) {
-        const petal = document.createElement('div');
-        petal.className = 'petal';
-        petal.style.left = Math.random() * window.innerWidth + 'px';
-        petal.style.background = ['pink','red','lightcoral'][Math.floor(Math.random()*3)];
-        document.body.appendChild(petal);
-        setTimeout(() => petal.remove(), 5000);
-      }
+    // Function to show steps with flip animation
+    function showStep(stepToShow) {
+      [step1, step2, step3, step4, popup, letterInputStep, letterStep].forEach(s => s.style.display = "none");
+      stepToShow.style.display = "block";
+
+      // Reset and re-trigger flip animation
+      mainCard.classList.remove("flip");
+      void mainCard.offsetWidth; // force reflow
+      mainCard.classList.add("flip");
     }
 
     // Step 1 logic: enlarge Yes until clicked
@@ -160,18 +178,12 @@
       yesSize += 0.5;
       yesBtn.style.transform = `scale(${yesSize})`;
     });
-    yesBtn.addEventListener('click', () => {
-      step1.style.display = 'none';
-      step2.style.display = 'block';
-      petalRain();
-    });
+    yesBtn.addEventListener('click', () => showStep(step2));
 
     // Step 2 logic
     document.getElementById('readyBtn').addEventListener('click', () => {
-      step2.style.display = 'none';
-      step3.style.display = 'block';
+      showStep(step3);
       typeText("Will you be my Valentine?");
-      petalRain();
     });
 
     // Typing animation
@@ -189,18 +201,20 @@
 
     // Step 4 logic
     document.querySelectorAll('.optionBtn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        step3.style.display = 'none';
-        step4.style.display = 'none';
-        popup.style.display = 'block';
-        petalRain();
-      });
+      btn.addEventListener('click', () => showStep(popup));
     });
 
     // Letter button
-    letterBtn.addEventListener('click', () => {
-      letter.style.display = 'block';
-      petalRain();
+    letterBtn.addEventListener('click', () => showStep(letterInputStep));
+
+    // Love input logic
+    submitLove.addEventListener('click', () => {
+      if (loveInput.value.toLowerCase().trim() === "i love you") {
+        responseMsg.textContent = "I Love You Too Darloo 💖";
+        setTimeout(() => showStep(letterStep), 1500);
+      } else {
+        responseMsg.textContent = "Say it properly, my love 😘";
+      }
     });
   </script>
 </body>
